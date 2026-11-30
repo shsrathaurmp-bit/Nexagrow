@@ -42,7 +42,7 @@
     .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .stat-num { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 4px; }
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
-    .tab-btn { flex: 1; border: none; background: transparent; text-align: center; padding: 9px 6px; font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; color: #475569; touch-action: manipulation; }
+    .tab-btn { flex: 1; border: none; background: transparent; text-align: center; padding: 10px 6px; font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; color: #475569; touch-action: manipulation; }
     .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .otp-banner { background: #eff6ff; border: 1px dashed #3b82f6; padding: 10px; border-radius: 10px; font-size: 12px; color: #1e40af; margin-bottom: 12px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 14px; }
@@ -57,7 +57,7 @@
     .hidden { display: none !important; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.2); text-align: center; max-width: 90%; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.2); text-align: center; max-width: 92%; }
   </style>
 </head>
 <body>
@@ -73,9 +73,9 @@
 
     <div class="card">
       <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabLogin">Sign In</button>
-        <button type="button" class="tab-btn" id="tabSignup">Sign Up (OTP)</button>
-        <button type="button" class="tab-btn" id="tabForgot">Reset Password</button>
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="window.switchAuthTab('login')">Sign In</button>
+        <button type="button" class="tab-btn" id="tabSignup" onclick="window.switchAuthTab('signup')">Sign Up (OTP)</button>
+        <button type="button" class="tab-btn" id="tabForgot" onclick="window.switchAuthTab('forgot')">Reset Password</button>
       </div>
 
       <!-- 1. PASSWORD LOGIN (NO OTP) -->
@@ -88,9 +88,10 @@
         <button type="submit" class="btn btn-primary" id="btnLoginSubmit">Sign In</button>
       </form>
 
-      <!-- 2. SIGN UP (1-TIME FIREBASE OTP + PASSWORD) -->
+      <!-- 2. SIGN UP (1-TIME FIREBASE SMS OTP + PASSWORD) -->
       <form id="signupForm" class="hidden">
         <div id="signupStep1">
+          <div class="muted" style="margin-bottom:10px;">Create your new account. A 1-time SMS OTP will verify your mobile number.</div>
           <label>Full Name</label>
           <input type="text" id="regName" placeholder="Enter full name" />
           <label>Mobile Number</label>
@@ -106,13 +107,14 @@
           <label>Enter 6-Digit SMS OTP</label>
           <input type="text" id="regOtpInput" placeholder="Enter 6-digit OTP" maxlength="6" />
           <button type="submit" class="btn btn-accent" id="btnVerifySignup">Verify OTP & Create Account</button>
+          <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="window.resetSignupSteps()">Change Number</button>
         </div>
       </form>
 
       <!-- 3. FORGOT PASSWORD (FIREBASE OTP RESET) -->
       <form id="forgotForm" class="hidden">
         <div id="forgotStep1">
-          <div class="muted" style="margin-bottom:12px;">Verify your registered mobile number via OTP to set a new password.</div>
+          <div class="muted" style="margin-bottom:12px;">Verify your registered mobile number via SMS OTP to set a new password.</div>
           <label>Registered Mobile Number</label>
           <input type="tel" id="forgotPhone" placeholder="10-digit mobile number" maxlength="10" />
           <button type="button" class="btn btn-primary" id="btnSendForgotOtp">Send Reset OTP</button>
@@ -124,12 +126,13 @@
           <label>New Password</label>
           <input type="password" id="forgotNewPass" placeholder="Set new password (min 6 chars)" minlength="6" />
           <button type="submit" class="btn btn-accent" id="btnVerifyForgot">Verify OTP & Update Password</button>
+          <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="window.resetForgotSteps()">Back</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ADMIN CONTROL PANEL (OPENS FOR 8127543535) -->
+  <!-- ADMIN CONTROL PANEL -->
   <div id="adminSection" class="hidden">
     <div class="topbar">
       <div>
@@ -280,148 +283,4 @@
     <div class="row" style="margin-bottom:10px;">
       <h3 style="margin:0;">Request Bank / UPI Payout</h3>
       <button type="button" class="btn btn-outline btn-sm" id="btnCloseWithdraw">Close</button>
-    </div>
-    <form id="withdrawForm">
-      <label>Amount (₹)</label>
-      <input type="number" id="wdAmount" min="100" placeholder="Min ₹100" required />
-      <label>UPI ID (PhonePe / GPay / Paytm)</label>
-      <input type="text" id="wdUpi" placeholder="yourname@upi" required />
-      <button type="submit" class="btn btn-primary">Submit Payout Request</button>
-    </form>
-  </div>
-</div>
-
-<div id="toast" class="toast hidden"></div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-  import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-  import {
-    getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, limit, orderBy, addDoc, increment
-  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAo9WOp8Z9Zh0kspjUrsrX0W55ozXaC010",
-    authDomain: "nexagrow-11435.firebaseapp.com",
-    projectId: "nexagrow-11435",
-    storageBucket: "nexagrow-11435.firebasestorage.app",
-    messagingSenderId: "740270503161",
-    appId: "1:740270503161:web:c0f1294b2c1aadd40f1e28",
-    measurementId: "G-L269BL3HF3"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  const ADMIN_PHONE = "8127543535";
-  const PLANS = [
-    { tier: 1, id: "starter", name: "Starter Plan", title: "Mobile Business & Retail Basics PDF", price: 299 },
-    { tier: 2, id: "silver",  name: "Silver Plan",  title: "Smartphone Software & Repair Guide PDF", price: 599 },
-    { tier: 3, id: "gold",    name: "Gold Plan",    title: "Local Ads & Reels Growth Blueprint PDF", price: 1199 },
-    { tier: 4, id: "diamond", name: "Diamond Plan", title: "Complete Digital Entrepreneur Mastery PDF", price: 2499 }
-  ];
-
-  let currentUser = null;
-  let appSettings = { commissionL1: 20, commissionL2: 10, totalSales: 0 };
-  let confirmationResult = null;
-  let recaptchaVerifier = null;
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.remove("hidden");
-    setTimeout(() => t.classList.add("hidden"), 3500);
-  }
-
-  function setupRecaptcha() {
-    if (!recaptchaVerifier) {
-      recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-    }
-    return recaptchaVerifier;
-  }
-
-  // Ensure initial Admin account & settings exist in Firestore (runs once)
-  async function ensureBootstrapData() {
-    try {
-      const settingsRef = doc(db, "config", "main");
-      const settingsSnap = await getDoc(settingsRef);
-      if (settingsSnap.exists()) {
-        appSettings = settingsSnap.data();
-      } else {
-        await setDoc(settingsRef, { commissionL1: 20, commissionL2: 10, totalSales: 0 });
-      }
-
-      const adminRef = doc(db, "users", ADMIN_PHONE);
-      const adminSnap = await getDoc(adminRef);
-      if (!adminSnap.exists()) {
-        await setDoc(adminRef, {
-          id: "SHANI100",
-          name: "Sangram Singh",
-          phone: ADMIN_PHONE,
-          pass: "123456",
-          role: "ADMIN",
-          sponsor: null,
-          status: "ACTIVE",
-          planTier: 4,
-          wallet: 0,
-          createdAt: new Date().toISOString()
-        });
-      }
-    } catch (err) {
-      console.error("Bootstrap check:", err);
-    }
-  }
-
-  // Auto-fill referral code from URL ?ref=SHANI100
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get("ref")) {
-    document.getElementById("regSponsor").value = urlParams.get("ref").toUpperCase();
-  }
-
-  // AUTH TABS
-  function switchAuthMode(mode) {
-    document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-    document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
-    document.getElementById("tabForgot").classList.toggle("active", mode === "forgot");
-
-    document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
-    document.getElementById("signupForm").classList.toggle("hidden", mode !== "signup");
-    document.getElementById("forgotForm").classList.toggle("hidden", mode !== "forgot");
-  }
-  document.getElementById("tabLogin").addEventListener("click", () => switchAuthMode("login"));
-  document.getElementById("tabSignup").addEventListener("click", () => switchAuthMode("signup"));
-  document.getElementById("tabForgot").addEventListener("click", () => switchAuthMode("forgot"));
-
-  // 1. PASSWORD SIGN IN (NO OTP)
-  document.getElementById("loginForm").addEventListener("submit", async function (e) {
-    e.preventDefault();
-    const phone = document.getElementById("loginPhone").value.trim();
-    const pass = document.getElementById("loginPass").value;
-    const btn = document.getElementById("btnLoginSubmit");
-
-    if (phone.length !== 10) return showToast("Enter a valid 10-digit mobile number.");
-    btn.disabled = true;
-    btn.textContent = "Signing In...";
-
-    try {
-      await ensureBootstrapData();
-      const userSnap = await getDoc(doc(db, "users", phone));
-      if (!userSnap.exists()) {
-        showToast("Mobile number not registered. Please Sign Up.");
-      } else {
-        const data = userSnap.data();
-        if (data.pass !== pass) {
-          showToast("Incorrect password.");
-        } else {
-          currentUser = data;
-          localStorage.setItem("nexagrow_phone", phone);
-          if (currentUser.role === "ADMIN" || phone === ADMIN_PHONE) {
-            await renderAdminPanel();
-          } else {
-            await renderUserDashboard();
-          }
-        }
-      }
-    } catch (err) {
-      sho
+    
