@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaGrow — Digital Academy & Affiliate Portal</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --accent: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .container { max-width: 500px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+    .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); border: 1px solid var(--border); margin-bottom: 14px; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-plan { background: #dbeafe; color: #1e40af; }
+    .badge-admin { background: #f3e8ff; color: #6b21a8; }
+    input, select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; margin-top: 5px; margin-bottom: 12px; outline: none; }
+    input:focus { border-color: var(--primary); }
+    label { font-size: 12px; font-weight: 600; color: #334155; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; }
+    .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
+    .tab { flex: 1; text-align: center; padding: 8px; font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; color: #475569; }
+    .tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .otp-banner { background: #eff6ff; border: 1px dashed #3b82f6; padding: 10px; border-radius: 10px; font-size: 12px; color: #1e40af; margin-bottom: 12px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 14px; }
+    .logo { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .wallet-box { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .wallet-amt { font-size: 30px; font-weight: 800; margin: 4px 0 12px; }
+    .plan-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #fff; }
+    .ledger-item { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .ledger-item:last-child { border-bottom: none; }
+    .credit { color: var(--accent); font-weight: 700; }
+    .debit { color: var(--danger); font-weight: 700; }
+    .hidden { display: none !important; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 99; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- AUTH VIEW -->
+  <div id="authSection">
+    <div style="text-align:center; padding: 24px 0 14px;">
+      <div class="logo" style="font-size:26px;">NexaGrow</div>
+      <div class="muted">Digital Courses & Affiliate Network</div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" id="tabLogin" onclick="switchAuthMode('login')">Sign In</div>
+        <div class="tab" id="tabSignup" onclick="switchAuthMode('signup')">Sign Up (OTP)</div>
+        <div class="tab" id="tabForgot" onclick="switchAuthMode('forgot')">Reset Password</div>
+      </div>
+
+      <!-- 1. PASSWORD LOGIN (NO OTP) -->
+      <form id="loginForm" onsubmit="handlePasswordLogin(event)">
+        <div class="muted" style="margin-bottom:12px;">Sign in directly with your mobile number and password.</div>
+        <label>Mobile Number</label>
+        <input type="tel" id="loginPhone" placeholder="Enter 10-digit mobile number" maxlength="10" required />
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter your password" required />
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+
+      <!-- 2. SIGN UP (1-TIME OTP + SET PASSWORD) -->
+      <form id="signupForm" class="hidden" onsubmit="handleSignupComplete(event)">
+        <div id="signupStep1">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Enter full name" required />
+          <label>Mobile Number</label>
+          <input type="tel" id="regPhone" placeholder="10-digit mobile number" maxlength="10" required />
+          <label>Sponsor / Referral Code</label>
+          <input type="text" id="regSponsor" value="SHANI100" placeholder="e.g. SHANI100" required />
+          <label>Create Login Password</label>
+          <input type="password" id="regPass" placeholder="Min 6 characters" minlength="6" required />
+          <button type="button" class="btn btn-primary" onclick="sendSignupOtp()">Send 1-Time OTP</button>
+        </div>
+        <div id="signupStep2" class="hidden">
+          <div class="otp-banner" id="signupOtpHint"></div>
+          <label>Enter 6-Digit OTP</label>
+          <input type="text" id="regOtpInput" placeholder="Enter OTP" maxlength="6" />
+          <button type="submit" class="btn btn-accent">Verify OTP & Create Account</button>
+        </div>
+      </form>
+
+      <!-- 3. FORGOT PASSWORD (OTP RESET) -->
+      <form id="forgotForm" class="hidden" onsubmit="handleForgotReset(event)">
+        <div id="forgotStep1">
+          <div class="muted" style="margin-bottom:12px;">Verify your registered mobile number via OTP to set a new password.</div>
+          <label>Registered Mobile Number</label>
+          <input type="tel" id="forgotPhone" placeholder="10-digit mobile number" maxlength="10" />
+          <button type="button" class="btn btn-primary" onclick="sendForgotOtp()">Send Reset OTP</button>
+        </div>
+        <div id="forgotStep2" class="hidden">
+          <div class="otp-banner" id="forgotOtpHint"></div>
+          <label>Enter 6-Digit OTP</label>
+          <input type="text" id="forgotOtpInput" placeholder="Enter OTP" maxlength="6" />
+          <label>New Password</label>
+          <input type="password" id="forgotNewPass" placeholder="Set new password" minlength="6" />
+          <button type="submit" class="btn btn-accent">Verify OTP & Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN CONTROL PANEL (OPENS AUTOMATICALLY FOR ADMIN NUMBER) -->
+  <div id="adminSection" class="hidden">
+    <div class="topbar">
+      <div>
+        <div class="row" style="justify-content:flex-start; gap:8px;">
+          <span class="logo">NexaGrow</span>
+          <span class="badge badge-admin">Admin Panel</span>
+        </div>
+        <div class="muted" id="adminWelcomeText">Sangram Singh (Owner)</div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="switchToUserView()">User View</button>
+        <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="stat-box">
+        <div class="muted">Total Users</div>
+        <div class="stat-num" id="admTotalUsers">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="muted">Active / Pending</div>
+        <div class="stat-num" id="admActivePending">0 / 0</div>
+      </div>
+      <div class="stat-box">
+        <div class="muted">Total Course Sales</div>
+        <div class="stat-num" id="admTotalSales">₹0</div>
+      </div>
+      <div class="stat-box">
+        <div class="muted">Pending Payouts</div>
+        <div class="stat-num" id="admPendingPayouts">0</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" id="admTabUsers" onclick="switchAdminTab('users')">Users</div>
+      <div class="tab" id="admTabPayouts" onclick="switchAdminTab('payouts')">Payouts</div>
+      <div class="tab" id="admTabSettings" onclick="switchAdminTab('settings')">Settings</div>
+    </div>
+
+    <!-- ADMIN USERS LIST -->
+    <div id="admUsersBox" class="card">
+      <h3 style="margin-bottom:10px;">Registered Members</h3>
+      <div id="admUsersList"></div>
+    </div>
+
+    <!-- ADMIN PAYOUT REQUESTS -->
+    <div id="admPayoutsBox" class="card hidden">
+      <h3 style="margin-bottom:10px;">UPI Payout Requests</h3>
+      <div id="admPayoutsList"></div>
+    </div>
+
+    <!-- ADMIN COMMISSION & SECURITY SETTINGS -->
+    <div id="admSettingsBox" class="card hidden">
+      <h3 style="margin-bottom:10px;">Commission & Admin Settings</h3>
+      <form onsubmit="saveAdminSettings(event)">
+        <label>Level 1 Direct Commission (%)</label>
+        <input type="number" id="setCommL1" min="0" max="50" required />
+        <label>Level 2 Team Commission (%)</label>
+        <input type="number" id="setCommL2" min="0" max="50" required />
+        <label>Admin Login Password</label>
+        <input type="text" id="setAdminPass" minlength="6" required />
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- USER DASHBOARD VIEW -->
+  <div id="appSection" class="hidden">
+    <div class="topbar">
+      <div>
+        <div class="logo">NexaGrow</div>
+        <div class="muted" id="welcomeText">Welcome</div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <button class="btn btn-primary btn-sm hidden" id="backToAdminBtn" onclick="renderAdminPanel()">Admin Panel</button>
+        <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+
+    <!-- PENDING ACTIVATION LOCK BANNER -->
+    <div id="pendingLockCard" class="card hidden" style="border-left: 4px solid var(--warn); background: #fffbeb;">
+      <div class="row">
+        <strong style="color:#92400e;">Account Pending for Activation</strong>
+        <span class="badge badge-pending">Locked</span>
+      </div>
+      <p class="muted" style="margin:6px 0 0; color:#78350f;">
+        Purchase any Digital Course Plan below to activate your account, unlock your Referral Code, and start earning commissions.
+      </p>
+    </div>
+
+    <!-- WALLET & LEDGER CARD -->
+    <div class="wallet-box">
+      <div class="row">
+        <span style="font-size:13px; opacity:0.9;">Available Commission Balance</span>
+        <span class="badge" style="background:rgba(255,255,255,0.2); color:#fff;" id="userPlanBadge">PENDING</span>
+      </div>
+      <div class="wallet-amt" id="walletBalanceDisplay">₹0</div>
+      <div class="row">
+        <button class="btn btn-sm" style="background:#fff; color:#1d4ed8;" onclick="openLedgerModal()">Wallet Ledger</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff;" onclick="openWithdrawModal()">Request Payout</button>
+      </div>
+    </div>
+
+    <!-- REFERRAL BOX -->
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="muted">Your Referral Code</div>
+          <div style="font-size:18px; font-weight:800; letter-spacing:1px;" id="myRefCode">LOCKED</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="copyRefBtn" onclick="copyReferralLink()">Copy Link</button>
+      </div>
+      <div class="muted" id="refRuleNote" style="margin-top:8px;">Activate your account to unlock referrals.</div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="tabs">
+      <div class="tab active" id="navCourses" onclick="switchDashTab('courses')">Digital Courses</div>
+      <div class="tab" id="navTeam" onclick="switchDashTab('team')">My Direct Team</div>
+    </div>
+
+    <!-- COURSES / UPGRADE SECTION -->
+    <div id="coursesTab"></div>
+
+    <!-- DIRECT TEAM SECTION -->
+    <div id="teamTab" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <h3 style="margin:0;">My Joined Users</h3>
+          <span class="badge badge-plan" id="teamCountBadge">0 Users</span>
+        </div>
+        <div id="directTeamList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WALLET LEDGER MODAL -->
+<div id="ledgerModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('ledgerModal')">
+  <div class="modal">
+    <div class="row" style="margin-bottom:10px;">
+      <h3 style="margin:0;">Wallet Ledger</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('ledgerModal')">Close</button>
+    </div>
+    <div class="muted" style="margin-bottom:10px;">Complete record of referral credits and payout withdrawals.</div>
+    <div id="ledgerList"></div>
+  </div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div id="withdrawModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('withdrawModal')">
+  <div class="modal">
+    <div class="row" style="margin-bottom:10px;">
+      <h3 style="margin:0;">Request Bank / UPI Payout</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('withdrawModal')">Close</button>
+    </div>
+    <form onsubmit="submitWithdrawal(event)">
+      <label>Amount (₹)</label>
+      <input type="number" id="wdAmount" min="100" placeholder="Min ₹100" required />
+      <label>UPI ID (PhonePe / GPay / Paytm)</label>
+      <input type="text" id="wdUpi" placeholder="yourname@upi" required />
+      <button type="submit" class="btn btn-primary">Submit Payout Request</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  const PLANS = [
+    { tier: 1, id: "starter", name: "Starter Plan", title: "Mobile Business & Retail Basics PDF", price: 299 },
+    { tier: 2, id: "silver",  name: "Silver Plan",  title: "Smartphone Software & Repair Guide PDF", price: 599 },
+    { tier: 3, id: "gold",    name: "Gold Plan",    title: "Local Ads & Reels Growth Blueprint PDF", price: 1199 },
+    { tier: 4, id: "diamond", name: "Diamond Plan", title: "Complete Digital Entrepreneur Mastery PDF", price: 2499 }
+  ];
+
+  const DEFAULT_DATA = {
+    commissionL1: 20,
+    commissionL2: 10,
+    totalSales: 3098,
+    users: [
+      { id: "SHANI100", name: "Sangram Singh", phone: "8127543535", pass: "123456", role: "ADMIN", sponsor: null, status: "ACTIVE", planTier: 4, wallet: 1450 },
+      { id: "SHANI101", name: "Priya Verma", phone: "9000000001", pass: "123456", role: "USER", sponsor: "SHANI100", status: "ACTIVE", planTier: 2, wallet: 120 },
+      { id: "SHANI102", name: "Rohan Patel", phone: "9000000002", pass: "123456", role: "USER", sponsor: "SHANI100", status: "PENDING", planTier: 0, wallet: 0 }
+    ],
+    ledger: [
+      { userId: "SHANI100", type: "CREDIT", amount: 120, note: "Direct Referral (20%) from Priya Verma (SHANI101) - Silver Plan", date: "2026-11-28" },
+      { userId: "SHANI100", type: "CREDIT", amount: 240, note: "Team Level-2 (10%) from Aarav Sharma - Diamond Plan", date: "2026-11-29" }
+    ],
+    withdrawals: [
+      { id: 101, userId: "SHANI101", name: "Priya Verma", amount: 120, upi: "priya@ybl", status: "PENDING" }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem("nexagrow_v5")) || DEFAULT_DATA;
+  let currentUserId = localStorage.getItem("nexagrow_session_v5") || null;
+  let generatedOtp = null;
+
+  function saveState() {
+    localStorage.setItem("nexagrow_v5", JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    setTimeout(() => t.classList.add("hidden"), 3000);
+  }
+
+  function switchAuthMode(mode) {
+    ["login", "signup", "forgot"].forEach(m => {
+      document.getElementById("tab" + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle("active", m === mode);
+      document.getElementById(m + "Form").classList.toggle("hidden", m !== mode);
+    });
+  }
+
+  // 1. DIRECT PASSWORD LOGIN (OPENS ADMIN PANEL IF ROLE === ADMIN)
+  function handlePasswordLogin(e) {
+    e.preventDefault();
+    const phone = document.getElementById("loginPhone").value.trim();
+    const pass = document.getElementById("loginPass").value;
+    const user = state.users.find(u => u.phone === phone && u.pass === pass);
+    if (!user) return showToast("Invalid mobile number or password.");
+
+    currentUserId = user.id;
+    localStorage.setItem("nexagrow_session_v5", currentUserId);
+
+    if (user.role === "ADMIN") {
+      renderAdminPanel();
+    } else {
+      renderUserDashboard();
+    }
+  }
+
+  // 2. SIGNUP WITH 1-TIME OTP + PASSWORD
+  function sendSignupOtp() {
+    const name = document.getElementById("regName").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const sponsor = document.getElementById("regSponsor").value.trim().toUpperCase();
+    const pass = document.getElementById("regPass").value;
+
+    if (!name || phone.length !== 10 || pass.length < 6) {
+      return showToast("Enter valid name, 10-digit mobile & 6+ char password.");
+    }
+    if (state.users.some(u => u.phone === phone)) {
+      return showToast("Mobile number already registered. Please Sign In.");
+    }
+    const sponsorUser = state.users.find(u => u.id === sponsor && u.status === "ACTIVE");
+    if (!sponsorUser) {
+      return showToast("Invalid or Inactive Sponsor Referral Code.");
+    }
+
+    generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+    document.getElementById("signupOtpHint").innerHTML = `1-Time Verification OTP sent to +91-${phone}. (Demo OTP: <strong>${generatedOtp}</strong>)`;
+    document.getElementById("signupStep1").classList.add("hidden");
+    document.getElementById("signupStep2").classList.remove("hidden");
+  }
+
+  function handleSignupComplete(e) {
+    e.preventDefault();
+    const entered = document.getElementById("regOtpInput").value.trim();
+    if (entered !== generatedOtp) return showToast("Incorrect OTP. Try again.");
+
+    const newId = "SHANI" + (100 + state.users.length);
+    const newUser = {
+      id: newId,
+      name: document.getElementById("regName").value.trim(),
+      phone: document.getElementById("regPhone").value.trim(),
+      pass: document.getElementById("regPass").value,
+      role: "USER",
+      sponsor: document.getElementById("regSponsor").value.trim().toUpperCase(),
+      status: "PENDING",
+      planTier: 0,
+      wallet: 0
+    };
+    state.users.push(newUser);
+    saveState();
+    currentUserId = newId;
+    localStorage.setItem("nexagrow_session_v5",
