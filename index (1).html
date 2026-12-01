@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaGrow — Digital Academy & Affiliate Portal</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --accent: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .container { max-width: 500px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+    .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); border: 1px solid var(--border); margin-bottom: 14px; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-plan { background: #dbeafe; color: #1e40af; }
+    input[type="text"], input[type="tel"], input[type="password"] {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; margin-top: 5px; margin-bottom: 12px; outline: none; background: #fff;
+    }
+    input:focus { border-color: var(--primary); }
+    label.field-lbl { font-size: 12px; font-weight: 600; color: #334155; display: block; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; }
+    .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 4px; }
+
+    /* PURE CSS TABS */
+    .auth-radio { display: none; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
+    .tab-lbl { flex: 1; text-align: center; padding: 10px 6px; font-size: 12px; font-weight: 700; border-radius: 8px; cursor: pointer; color: #475569; user-select: none; }
+    #radioLogin:checked ~ .tabs label[for="radioLogin"],
+    #radioSignup:checked ~ .tabs label[for="radioSignup"],
+    #radioForgot:checked ~ .tabs label[for="radioForgot"] { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .auth-panel { display: none; }
+    #radioLogin:checked ~ #loginForm,
+    #radioSignup:checked ~ #signupForm,
+    #radioForgot:checked ~ #forgotForm { display: block; }
+
+    .status-box { padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 12px; display: none; }
+    .status-err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; display: block; }
+    .status-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; display: block; }
+    .otp-banner { background: #eff6ff; border: 1px dashed #3b82f6; padding: 10px; border-radius: 10px; font-size: 12px; color: #1e40af; margin-bottom: 12px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 14px; }
+    .logo { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .wallet-box { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .wallet-amt { font-size: 30px; font-weight: 800; margin: 4px 0 12px; }
+    .plan-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #fff; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="recaptcha-container"></div>
+
+  <!-- AUTH VIEW -->
+  <div id="authSection">
+    <div style="text-align:center; padding: 20px 0 14px;">
+      <div class="logo">NexaGrow <span style="font-size:11px; background:#dbeafe; color:#1e40af; padding:2px 7px; border-radius:6px; vertical-align:middle;">v2.4</span></div>
+      <div class="muted">Digital Courses & Affiliate Network</div>
+    </div>
+
+    <div class="card">
+      <div id="authStatusBox" class="status-box"></div>
+
+      <input type="radio" name="authMode" id="radioLogin" class="auth-radio" checked />
+      <input type="radio" name="authMode" id="radioSignup" class="auth-radio" />
+      <input type="radio" name="authMode" id="radioForgot" class="auth-radio" />
+
+      <div class="tabs">
+        <label for="radioLogin" class="tab-lbl">Sign In</label>
+        <label for="radioSignup" class="tab-lbl">Sign Up (OTP)</label>
+        <label for="radioForgot" class="tab-lbl">Reset Password</label>
+      </div>
+
+      <!-- 1. SIGN IN -->
+      <form id="loginForm" class="auth-panel">
+        <div class="muted" style="margin-bottom:12px;">Sign in directly with your registered mobile number and password.</div>
+        <label class="field-lbl">Mobile Number</label>
+        <input type="tel" id="loginPhone" placeholder="Enter 10-digit mobile number" maxlength="10" required />
+        <label class="field-lbl">Password</label>
+        <input type="password" id="loginPass" placeholder="Enter your password" required />
+        <button type="submit" class="btn btn-primary" id="btnLoginSubmit">Sign In</button>
+      </form>
+
+      <!-- 2. SIGN UP (1-TIME OTP) -->
+      <form id="signupForm" class="auth-panel">
+        <div id="signupStep1">
+          <div class="muted" style="margin-bottom:10px;">Create your new account. A 1-time SMS OTP will verify your mobile number.</div>
+          <label class="field-lbl">Full Name</label>
+          <input type="text" id="regName" placeholder="Enter full name" />
+          <label class="field-lbl">Mobile Number</label>
+          <input type="tel" id="regPhone" placeholder="10-digit mobile number" maxlength="10" />
+          <label class="field-lbl">Sponsor / Referral Code</label>
+          <input type="text" id="regSponsor" value="SHANI100" placeholder="e.g. SHANI100" />
+          <label class="field-lbl">Create Login Password</label>
+          <input type="password" id="regPass" placeholder="Min 6 characters" minlength="6" />
+          <button type="button" class="btn btn-primary" id="btnSendSignupOtp">Send 1-Time OTP</button>
+        </div>
+        <div id="signupStep2" class="hidden">
+          <div class="otp-banner" id="signupOtpHint"></div>
+          <label class="field-lbl">Enter 6-Digit SMS OTP</label>
+          <input type="text" id="regOtpInput" placeholder="Enter 6-digit OTP" maxlength="6" />
+          <button type="submit" class="btn btn-accent" id="btnVerifySignup">Verify OTP & Create Account</button>
+          <button type="button" class="btn btn-outline" style="margin-top:8px;" id="btnBackSignup">Change Number</button>
+        </div>
+      </form>
+
+      <!-- 3. RESET PASSWORD (OTP) -->
+      <form id="forgotForm" class="auth-panel">
+        <div id="forgotStep1">
+          <div class="muted" style="margin-bottom:12px;">Verify your registered mobile number via SMS OTP to set a new password.</div>
+          <label class="field-lbl">Registered Mobile Number</label>
+          <input type="tel" id="forgotPhone" placeholder="10-digit mobile number" maxlength="10" />
+          <button type="button" class="btn btn-primary" id="btnSendForgotOtp">Send Reset OTP</button>
+        </div>
+        <div id="forgotStep2" class="hidden">
+          <div class="otp-banner" id="forgotOtpHint"></div>
+          <label class="field-lbl">Enter 6-Digit SMS OTP</label>
+          <input type="text" id="forgotOtpInput" placeholder="Enter 6-digit OTP" maxlength="6" />
+          <label class="field-lbl">New Password</label>
+          <input type="password" id="forgotNewPass" placeholder="Min 6 characters" minlength="6" />
+          <button type="submit" class="btn btn-accent" id="btnResetPassSubmit">Verify OTP & Update Password</button>
+          <button type="button" class="btn btn-outline" style="margin-top:8px;" id="btnBackForgot">Change Number</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboardSection" class="hidden">
+    <div class="topbar">
+      <div class="logo" style="font-size:20px;">NexaGrow</div>
+      <button type="button" class="btn btn-outline btn-sm" id="btnLogout">Logout</button>
+    </div>
+
+    <div class="wallet-box">
+      <div class="row">
+        <span style="font-size:13px; opacity:0.9;" id="dashWelcome">Welcome!</span>
+        <span class="badge badge-pending" id="dashStatusBadge">Pending</span>
+      </div>
+      <div class="wallet-amt" id="dashBalance">₹0</div>
+      <div style="font-size:12px; opacity:0.85;" id="dashReferral">Referral Code: --</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="stat-box">
+        <div class="muted">Active Plan</div>
+        <div class="stat-num" style="font-size:16px;" id="dashPlan">None</div>
+      </div>
+      <div class="stat-box">
+        <div class="muted">Sponsor ID</div>
+        <div class="stat-num" style="font-size:16px;" id="dashSponsor">SHANI100</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Digital Course Packages</h3>
+      <div class="muted" style="margin-bottom:12px;">Activate a course plan to unlock referral commissions (20% Level 1 + 10% Level 2).</div>
+      <div class="plan-card">
+        <div class="row">
+          <strong>Starter Digital Mastery</strong>
+          <span class="badge badge-plan">₹499</span>
+        </div>
+        <div class="muted" style="margin-top:4px;">Social Media & Affiliate Basics PDF Bundle</div>
+      </div>
+      <div class="plan-card">
+        <div class="row">
+          <strong>Pro Growth Accelerator</strong>
+          <span class="badge badge-plan">₹999</span>
+        </div>
+        <div class="muted" style="margin-top:4px;">Complete Digital Marketing & Funnel Blueprint</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // IMPORTANT: Replace the 5 YOUR_* placeholders with your Firebase Project Settings values
+  const firebaseConfig = {
+    apiKey: "AIzaSyA3lm1y31E8JhDsLzJVmW5HkyaxKSG8UWw",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  function showStatus(msg, isError = false) {
+    const box = document.getElementById("authStatusBox");
+    box.textContent = msg;
+    box.className = isError ? "status-box status-err" : "status-box status-ok";
+  }
+
+  // Initialize invisible reCAPTCHA safely
+  window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+    size: "invisible",
+    callback: () => {}
+  });
+
+  let confirmationSignup = null;
+  let confirmationForgot = null;
+
+  // 1. LOGIN
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const phone = document.getElementById("loginPhone").value.trim();
+    const pass = document.getElementById("loginPass").value.trim();
+    if (phone.length !== 10) return showStatus("Enter a valid 10-digit mobile number.", true);
+
+    const btn = document.getElementById("btnLoginSubmit");
+    btn.disabled = true;
+    btn.textContent = "Signing In...";
+    try {
+      const snap = await getDoc(doc(db, "users", phone));
+      if (!snap.exists() || snap.data().password !== pass) {
+        showStatus("Invalid mobile number or password.", true);
+      } else {
+        openDashboard(snap.data());
+      }
+    } catch (err) {
+      showStatus("Login Error: " + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Sign In";
+    }
+  });
+
+  // 2. SIGN UP (SEND OTP)
+  document.getElementById("btnSendSignupOtp").addEventListener("click", async () => {
+    const name = document.getElementById("regName").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const pass = document.getElementById("regPass").value.trim();
+    if (!name || phone.length !== 10 || pass.length < 6) {
+      return showStatus("Enter full name, 10-digit mobile number, and min 6-char password.", true);
+    }
+    const btn = document.getElementById("btnSendSignupOtp");
+    btn.disabled = true;
+    btn.textContent = "Sending OTP...";
+    try {
+      confirmationSignup = await signInWithPhoneNumber(auth, "+91" + phone, window.recaptchaVerifier);
+      document.getElementById("signupStep1").classList.add("hidden");
+      document.getElementById("signupStep2").classList.remove("hidden");
+      document.getElementById("signupOtpHint").textContent = "6-digit SMS OTP sent to +91 " + phone;
+      showStatus("OTP sent successfully!", false);
+    } catch (err) {
+      showStatus("OTP Error: " + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Send 1-Time OTP";
+    }
+  });
+
+  document.getElementById("signupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const otp = document.getElementById("regOtpInput").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const name = document.getElementById("regName").value.trim();
+    const sponsor = document.getElementById("regSponsor").value.trim() || "SHANI100";
+    const pass = document.getElementById("regPass").value.trim();
+    if (otp.length !== 6) return showStatus("Enter 6-digit OTP.", true);
+
+    const btn = document.getElementById("btnVerifySignup");
+    btn.disabled = true;
+    btn.textContent = "Verifying...";
+    try {
+      await confirmationSignup.confirm(otp);
+      const userData = {
+        name,
+        phone,
+        password: pass,
+        sponsor,
+        status: "Pending",
+        plan: "None",
+        balance: 0,
+        refCode: "NX" + phone.slice(-4),
+        createdAt: new Date().toISOString()
+      };
+      await setDoc(doc(db, "users", phone), userData);
+      openDashboard(userData);
+    } catch (err) {
+      showStatus("Verification Error: " + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Verify OTP & Create Account";
+    }
+  });
+
+  document.getElementById("btnBackSignup").addEventListener("click", () => {
+    document.getElementById("signupStep2").classList.add("hidden");
+    document.getElementById("signupStep1").classList.remove("hidden");
+  });
+
+  // 3. RESET PASSWORD (SEND RESET OTP)
+  document.getElementById("btnSendForgotOtp").addEventListener("click", async () => {
+    const phone = document.getElementById("forgotPhone").value.trim();
+    if (phone.length !== 10) return showStatus("Enter your 10-digit registered mobile number.", true);
+
+    const btn = document.getElementById("btnSendForgotOtp");
+    btn.disabled = true;
+    btn.textContent = "Sending Reset OTP...";
+    try {
+      const snap = await getDoc(doc(db, "users", phone));
+      if (!snap.exists()) {
+        btn.disabled = false;
+        btn.textContent = "Send Reset OTP";
+        return showStatus("This mobile number is not registered.", true);
+      }
+      confirmationForgot = await signInWithPhoneNumber(auth, "+91" + phone, window.recaptchaVerifier);
+      document.getElementById("forgotStep1").classList.add("hidden");
+      document.getElementById("forgotStep2").classList.remove("hidden");
+      document.getElementById("forgotOtpHint").textContent = "Reset OTP sent to +91 " + phone;
+      showStatus("Reset OTP sent!", false);
+    } catch (err) {
+      showStatus("Reset OTP Error: " + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Send Reset OTP";
+    }
+  });
+
+  document.getElementById("forgotForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const otp = document.getElementById("forgotOtpInput").value.trim();
+    const newPass = document.getElementById("forgotNewPass").value.trim();
+    const phone = document.getElementById("forgotPhone").value.trim();
+    if (otp.length !== 6 || newPass.length < 6) {
+      return showStatus("Enter 6-digit OTP and a new password (min 6 characters).", true);
+    }
+    const btn = document.getElementById("btnResetPassSubmit");
+    btn.disabled = true;
+    btn.textContent = "Updating...";
+    try {
+      await confirmationForgot.confirm(otp);
+      await updateDoc(doc(db, "users", phone), { password: newPass });
+      showStatus("Password updated! Please sign in now.", false);
+      document.getElementById("forgotStep2").classList.add("hidden");
+      document.getElementById("forgotStep1").classList.remove("hidden");
+      document.getElementById("radioLogin").checked = true;
+    } catch (err) {
+      showStatus("Reset Error: " + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Verify OTP & Update Password";
+    }
+  });
+
+  document.getElementById("btnBackForgot").addEventListener("click", () => {
+    document.getElementById("forgotStep2").classList.add("hidden");
+    document.getElementById("forgotStep1").classList.remove("hidden");
+  });
+
+  function openDashboard(user) {
+    document.getElementById("authSection").classList.add("hidden");
+    document.getElementById("dashboardSection").classList.remove("hidden");
+    document.getElementById("dashWelcome").textContent = "Welcome, " + user.name;
+    document.getElementById("dashBalance").textContent = "₹" + (user.balance || 0);
+    document.getElementById("dashReferral").textContent = "Referral Code: " + (user.refCode || "SHANI100");
+    document.getElementById("dashPlan").textContent = user.plan || "None";
+    document.getElementById("dashSponsor").textContent = user.sponsor || "SHANI100";
+    const badge = document.getElementById("dashStatusBadge");
+    badge.textContent = user.status || "Pending";
+    badge.className = user.status === "Active" ? "badge badge-active" : "badge badge-pending";
+  }
+
+  document.getElementById("btnLogout").addEventListener("click", () => location.reload());
+</script>
+</body>
+</html>
